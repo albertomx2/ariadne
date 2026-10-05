@@ -14,6 +14,27 @@ assumptions use American English. New accounts start with an empty workspace.
 - Source: <https://github.com/albertomx2/ariadne>
 - Public Vercel application: <https://ariadne-opal.vercel.app>
 
+## Start here
+
+This is a prototype, not a production-ready student-record system. Use fictional
+learner data. A local Next.js server alone is not enough: educator access needs
+a configured Supabase project and the three migrations listed below.
+
+1. Install Node.js 22 and pnpm; clone this repository.
+2. Run `pnpm install --frozen-lockfile`.
+3. Copy `.env.example` to `.env.local` and set the Supabase URL and publishable key.
+4. Apply the existing migrations to a dedicated development project in timestamp order.
+5. Run `pnpm dev`; open `http://localhost:3000/sign-in` and create a test account.
+6. Create a learner, prepare an activity, review it and publish it; test a second browser.
+
+AI is optional for manual editing. To use the local fallback, run Ollama with
+the configured model on the same host as the Next.js server. An Ollama instance
+on your laptop is not automatically accessible from a hosted Vercel deployment.
+
+If sign-in fails, check environment variables, migrations and authentication
+configuration before changing access policies. Never disable RLS to make a demo
+work. The documentation review does not verify the live demo or its credentials.
+
 ## How Codex and GPT-5.6 supported development
 
 The original idea for Ariadne, the problem it addresses, its name and brand
@@ -212,14 +233,13 @@ allows an educator to select or upload a clearer photo for a word.
 
 ### Public and local providers
 
-The public hackathon deployment uses `openai/gpt-4.1-mini` through GitHub
-Models. Its fine-grained token belongs to `albertomx2` and has only the
-account-level `Models: read` permission. The token stays server-side in Vercel.
-Paid GitHub Models usage is not enabled: free requests are rate-limited and
-stop when the included quota is exhausted rather than generating a charge.
-The current hackathon token expires on **August 17, 2026**. Rotate it in the
-`albertomx2` GitHub account and replace `GITHUB_MODELS_TOKEN` in Vercel before
-that date to keep hosted AI available.
+The hosted adapter supports GitHub Models, configured with
+`GITHUB_MODELS_TOKEN` and `GITHUB_MODELS_MODEL` (documented example:
+`openai/gpt-4.1-mini`). Keep the token server-side and grant only the provider
+permissions required. Availability, quotas, billing and token expiry depend on
+the deploying account; they have not been verified in this documentation review.
+The previously documented token expiry is in the past. Check or rotate the
+deployment credential privately before relying on hosted AI.
 
 Local development falls back to Qwen 2.5 7B through Ollama when no hosted
 provider token is present:
@@ -371,14 +391,14 @@ reference.
 
 Requirements:
 
-- Node.js 20 or newer;
+- Node.js 22;
 - pnpm;
 - optional Ollama for AI without a hosted provider token.
 
 ```bash
 git clone https://github.com/albertomx2/ariadne.git
 cd ariadne
-pnpm install
+pnpm install --frozen-lockfile
 cp .env.example .env.local
 pnpm dev
 ```
@@ -416,8 +436,10 @@ records, exported profiles, or private photos.
    - `20260718141625_workspace_sync.sql`
    - `20260718151000_restrict_workspace_creation.sql`
 3. Copy the project URL and active publishable key into `.env.local`.
-4. Keep email authentication enabled and disable Confirm email for the
-   zero-cost hackathon account flow.
+4. Keep email authentication enabled. For an isolated fictional-data demo,
+   disabling Confirm email is an explicit convenience trade-off, not a
+   production recommendation. Real deployments should verify email ownership
+   and configure the required email delivery.
 5. Add local and production `/auth/confirm` URLs to the redirect allowlist for
    future identity-provider work.
 6. Do not enable Google or Microsoft providers yet.
