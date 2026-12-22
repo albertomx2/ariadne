@@ -14,6 +14,8 @@ assumptions use American English. New accounts start with an empty workspace.
 - Source: <https://github.com/albertomx2/ariadne>
 - Public Vercel application: <https://ariadne-opal.vercel.app>
 
+![Ariadne student communication board showing the learner-facing AAC interface](public/ariadne-student-communication-board.png)
+
 ## Start here
 
 This is a prototype, not a production-ready student-record system. Use fictional
